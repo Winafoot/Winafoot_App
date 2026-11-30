@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, TargetPlatform;
+    show debugPrint, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/services.dart' show PlatformException;
 // Le SDK expose sa propre classe `PurchaseResult` : on la masque pour garder notre enum.
 import 'package:purchases_flutter/purchases_flutter.dart' hide PurchaseResult;
@@ -95,10 +95,19 @@ class RevenueCatBillingService implements BillingService {
     final List<Package> packages =
         offerings.current?.availablePackages ?? const <Package>[];
     final List<PlanOffer> out = <PlanOffer>[];
+    // TEMP diagnostic : à retirer une fois le problème d'offres résolu.
+    debugPrint(
+      '[offers] current=${offerings.current?.identifier} '
+      'all=${offerings.all.keys.toList()} '
+      'packages=${packages.map((Package p) => '${p.identifier}->${p.storeProduct.identifier}').toList()}',
+    );
     for (final Package p in packages) {
       final StoreProduct product = p.storeProduct;
       final PlanProduct? plan = PlanProduct.parse(product.identifier);
-      if (plan == null) continue;
+      if (plan == null) {
+        debugPrint('[offers] ignoré (motif) : ${product.identifier}');
+        continue;
+      }
       // Android : prix de la phase d'introduction de chaque offre à tag (codes promo). Absent sur iOS.
       final Map<String, String> promoPrices = <String, String>{};
       for (final SubscriptionOption o

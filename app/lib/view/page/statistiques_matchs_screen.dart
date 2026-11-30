@@ -1,6 +1,7 @@
 import 'package:core_kosmos/core_kosmos.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:wina/billing/access_info.dart';
 import 'package:wina/config/phone_scale.dart';
 import 'package:wina/config/theme.dart';
 import 'package:wina/data/search/union_search.dart';
@@ -9,6 +10,7 @@ import 'package:wina/models/game_match.dart';
 import 'package:wina/models/match_composition.dart';
 import 'package:wina/models/match_period.dart';
 import 'package:wina/models/player.dart';
+import 'package:wina/providers/billing_providers.dart';
 import 'package:wina/providers/coach_providers.dart';
 import 'package:wina/providers/match_providers.dart';
 import 'package:wina/providers/player_providers.dart';
@@ -22,6 +24,7 @@ import 'package:wina/view/widget/formation_pitch.dart';
 import 'package:wina/view/widget/notification_bell.dart';
 import 'package:wina/view/widget/page_header.dart';
 import 'package:wina/view/widget/settings_button.dart';
+import 'package:wina/view/widget/stats_showcase.dart';
 import 'package:wina/view/widget/team_crest.dart';
 
 /// Maillot cyan (titulaire) : numéro du roster et marqueurs du terrain.
@@ -152,6 +155,21 @@ class _StatistiquesMatchsScreenState
     );
   }
 
+  /// Sans abonnement (même règle que « Coup d'envoi ») : la présentation des bilans remplace l'état vide. Tant que
+  /// l'accès n'est pas connu, ou s'il est illisible, on garde l'état vide : jamais de réclame montrée à un abonné.
+  bool _showShowcase() {
+    final bool enforced =
+        ref.watch(paywallEnforcedProvider).valueOrNull ?? false;
+    if (!enforced) return false;
+    final AccessInfo? access = ref.watch(accessInfoProvider).valueOrNull;
+    return access != null &&
+        !canStartMatch(
+          paywallEnforced: enforced,
+          info: access,
+          now: DateTime.now(),
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AsyncValue<List<GameMatch>> matchesAsync = ref.watch(
@@ -201,6 +219,11 @@ class _StatistiquesMatchsScreenState
           child: matchesAsync.when(
             data: (List<GameMatch> matches) {
               if (matches.isEmpty) {
+                if (_showShowcase()) {
+                  return StatsShowcase(
+                    bottomClearance: cH(kBottomNavClearance),
+                  );
+                }
                 return EmptyStatePlaceholder(
                   icon: Iconsax.chart_21,
                   title: 'app.statistiques-matchs.aucun-match'.tr(),
