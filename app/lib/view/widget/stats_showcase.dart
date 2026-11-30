@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:wina/config/theme.dart';
+import 'package:wina/models/coach_profile.dart';
 import 'package:wina/view/widget/check_profil_form.dart';
 
 /// Présentation des bilans, affichée dans « Statistiques matchs » à un coach sans abonnement qui n'a encore joué
@@ -40,7 +41,7 @@ class StatsShowcase extends StatelessWidget {
 
 const Color _frame = Color(0xFF102A17);
 const Color _lime = Color(0xFFCBEF43);
-const Color _jersey = Color(0xFFF2C200);
+const String _jerseyAsset = 'assets/images/shirt-yellow.png';
 const double _row = 19;
 
 TextStyle _style(
@@ -471,15 +472,23 @@ class _Individuel extends StatelessWidget {
           _numberW - 10,
           Align(
             alignment: Alignment.centerLeft,
-            child: Container(
-              width: 15,
-              height: 14,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: _jersey,
-                borderRadius: BorderRadius.circular(3),
+            child: SizedBox.square(
+              dimension: 18,
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  Image.asset(_jerseyAsset),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1.5),
+                    child: _text(
+                      '${p.$3}',
+                      size: 7.5,
+                      weight: FontWeight.w700,
+                      color: numberColorForJerseyAsset(_jerseyAsset),
+                    ),
+                  ),
+                ],
               ),
-              child: _text('${p.$3}', size: 8, weight: FontWeight.w700),
             ),
           ),
         ),
