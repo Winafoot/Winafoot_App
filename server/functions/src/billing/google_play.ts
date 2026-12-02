@@ -132,3 +132,32 @@ export function groupOfferTags(offers: GoogleOffer[]): OfferTag[] {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([tag, list]) => ({ tag, offers: list, ambiguous: new Set(list.map((o) => o.productId)).size < list.length }));
 }
+
+/**
+ * Plus grand code de version publié (versions « completed ») sur la piste production, ou `undefined` s'il n'y en a pas.
+ * L'API ne lit une piste qu'à travers une « edit » temporaire : on la crée, on lit, puis on la supprime. Le compte de
+ * service doit avoir le droit de voir les versions dans la Play Console.
+ */
+export async function productionVersionCode(packageName = GOOGLE_PLAY_PACKAGE): Promise<number | undefined> {
+  const pkg = encodeURIComponent(packageName);
+  const headers = { Authorization: `Bearer ${await accessToken()}` };
+  const created = await fetch(`${API}/applications/${pkg}/edits`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: "{}" });
+  const edit: any = await created.json().catch(() => ({}));
+  if (!created.ok || typeof edit.id !== "string") {
+    throw new HttpsError("failed-precondition", `Google Play : ${String(edit?.error?.message ?? created.status).slice(0, 200)}`);
+  }
+  const editUrl = `${API}/applications/${pkg}/edits/${encodeURIComponent(edit.id)}`;
+  try {
+    const response = await fetch(`${editUrl}/tracks/production`, { headers });
+    const track: any = await response.json().catch(() => ({}));
+    if (!response.ok) throw new HttpsError("failed-precondition", `Google Play : ${String(track?.error?.message ?? response.status).slice(0, 200)}`);
+    const codes: number[] = (track.releases ?? [])
+      .filter((r: any) => r?.status === "completed")
+      .flatMap((r: any) => (Array.isArray(r.versionCodes) ? r.versionCodes : []))
+      .map((c: unknown) => Number(c))
+      .filter((n: number) => Number.isInteger(n) && n > 0);
+    return codes.length === 0 ? undefined : Math.max(...codes);
+  } finally {
+    await fetch(editUrl, { method: "DELETE", headers }).catch(() => undefined);
+  }
+}

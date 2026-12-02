@@ -24,44 +24,54 @@ class UpdateRequiredPage extends StatelessWidget {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: AppColor.fieldsBackground,
+        backgroundColor: AppColor.background,
         body: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Iconsax.refresh_circle,
-                  size: 72,
-                  color: AppColor.primaryColor,
-                ),
-                sh(24),
-                Text(
-                  'app.update-required-page.titre'.tr(),
-                  textAlign: TextAlign.center,
-                  style: AppThemeStyle.boldStyle(22, AppColor.primaryLabels),
-                ),
-                sh(12),
-                Text(
-                  'app.update-required-page.message'.tr(),
-                  textAlign: TextAlign.center,
-                  style: AppThemeStyle.regularStyle(
-                    15,
-                    AppColor.secondaryLabels,
-                  ),
-                ),
-                if (url != null) ...[
-                  sh(32),
-                  SizedBox(
-                    width: 320,
-                    child: CpButton(
-                      label: 'app.update-required-page.bouton'.tr(),
-                      onTap: () => _openStore(url),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+              decoration: BoxDecoration(
+                color: AppColor.surface,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Iconsax.refresh_circle,
+                      size: 48,
+                      color: AppColor.primaryColor,
                     ),
-                  ),
-                ],
-              ],
+                    sh(16),
+                    Text(
+                      'app.update-required-page.titre'.tr(),
+                      textAlign: TextAlign.center,
+                      style: AppThemeStyle.boldStyle(
+                        20,
+                        AppColor.primaryLabels,
+                      ),
+                    ),
+                    sh(8),
+                    Text(
+                      'app.update-required-page.message'.tr(),
+                      textAlign: TextAlign.center,
+                      style: AppThemeStyle.regularStyle(
+                        14,
+                        AppColor.secondaryLabels,
+                      ),
+                    ),
+                    if (url != null) ...[
+                      sh(24),
+                      CpButton(
+                        label: 'app.update-required-page.bouton'.tr(),
+                        onTap: () => _openStore(url),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

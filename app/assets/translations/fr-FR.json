@@ -996,8 +996,9 @@
     },
     "update-required-page": {
       "titre": "Mise à jour nécessaire",
-      "message": "Une nouvelle version de Wina est disponible. Mettez l'application à jour pour continuer.",
-      "bouton": "Mettre à jour"
+      "message": "Votre application doit être mise à jour.",
+      "bouton": "Mettre à jour",
+      "plus-tard": "Plus tard"
     },
     "test-equipe": {
       "entete": "Test Équipe",

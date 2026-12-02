@@ -1,9 +1,11 @@
 import { onMessagePublished } from "firebase-functions/v2/pubsub";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onBudgetAlertHandler } from "./billing/on_budget_alert";
+import { checkStoreUpdatesHandler } from "./app_update/check_store_updates";
 import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated, onDocumentWritten } from "firebase-functions/v2/firestore";
 import { ALGOLIA_ENABLED } from "../config/algolia";
 import { BUDGET_ALERT_MAX_INSTANCES, TRIGGER_MAX_INSTANCES } from "../config/rate_limits";
-import { ALGOLIA_WRITE_SECRET_PARAMS, MAILER_SECRET_PARAMS } from "../config/secrets";
+import { ALGOLIA_WRITE_SECRET_PARAMS, GOOGLEPLAY_SECRET_PARAMS, MAILER_SECRET_PARAMS } from "../config/secrets";
 import { BUDGET_GUARD_SERVICE_ACCOUNT } from "../config/service_accounts";
 import { documentCreatedAdapter, documentDeletedAdapter, documentUpdatedAdapter, documentWrittenAdapter } from "../runtime/v2";
 
@@ -48,4 +50,13 @@ export const onWriteCompositionSearch = onDocumentWritten(
 export const onWriteMatchSearch = onDocumentWritten(
   { document: "users/{userId}/matches/{docId}", ...ALGOLIA_SYNC },
   documentWrittenAdapter("triggers/search/on_write_match_search")
+);
+
+/**
+ * Nouvelle version en ligne : toutes les heures, lecture des deux stores et notification push au sujet de la
+ * plateforme quand la version publiée change. Le secret Google Play sert à lire la piste production.
+ */
+export const checkStoreUpdates = onSchedule(
+  { schedule: "every 60 minutes", timeZone: "Europe/Paris", maxInstances: TRIGGER_MAX_INSTANCES, retryCount: 0, secrets: GOOGLEPLAY_SECRET_PARAMS },
+  checkStoreUpdatesHandler
 );

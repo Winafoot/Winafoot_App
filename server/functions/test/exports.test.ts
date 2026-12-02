@@ -21,8 +21,9 @@ describe("exposed surface", () => {
     expect(Object.keys(httpRequests).sort()).toEqual(["deleteAccountByEmail", "onSendLandingPageMail", "onSendLandingPageMailDeleteAccount", "revenuecatWebhook"]);
   });
 
-  it("keeps the nine background triggers, and only those", () => {
+  it("keeps the ten background triggers, and only those", () => {
     expect(Object.keys(triggers).sort()).toEqual([
+      "checkStoreUpdates",
       "onBudgetAlert",
       "onCreateNotification",
       "onCreateReport",
@@ -35,8 +36,8 @@ describe("exposed surface", () => {
     ]);
   });
 
-  // Aucune fonction planifiée : src/index.ts n'expose que les callables, les endpoints HTTP et les triggers.
-  it("exports no scheduled function", () => {
+  // La seule fonction planifiée (checkStoreUpdates) vit dans triggers/index.ts : src/index.ts n'expose que les trois index.
+  it("exposes only the three index modules", () => {
     const entry = readFileSync(join(__dirname, "../src/index.ts"), "utf8");
     expect(entry.match(/^export \* from "\.\/(\w+)\/index";$/gm)).toEqual([
       'export * from "./callables/index";',

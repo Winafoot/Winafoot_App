@@ -55,6 +55,31 @@ abstract class NotifPermissionController {
       "authorized_push_notif",
       boolValue: enable,
     );
+
+    await _syncUpdatesTopic(enable);
+  }
+
+  /// Sujet FCM de la plateforme auquel s'abonne tout appareil qui accepte les push :
+  /// la fonction serveur `checkStoreUpdates` y annonce une nouvelle version dès
+  /// qu'elle est en ligne sur le store (un sujet par plateforme : une version iOS
+  /// ne doit pas alerter les utilisateurs Android).
+  static String get updatesTopic =>
+      Platform.isIOS ? "app_updates_ios" : "app_updates_android";
+
+  /// Un échec (réseau, jeton APNs pas encore prêt sur iOS) ne doit jamais faire
+  /// échouer l'activation des notifications : l'abonnement est retenté à la
+  /// prochaine activation.
+  static Future<void> _syncUpdatesTopic(bool enable) async {
+    try {
+      final FirebaseMessaging fcm = FirebaseMessaging.instance;
+      if (enable) {
+        await fcm.subscribeToTopic(updatesTopic);
+      } else {
+        await fcm.unsubscribeFromTopic(updatesTopic);
+      }
+    } catch (e) {
+      debugPrint("NotifPermissionController: sujet $updatesTopic : $e");
+    }
   }
 
   static Future<bool> _enablePushNotification(
