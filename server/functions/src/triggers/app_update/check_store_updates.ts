@@ -4,7 +4,7 @@ import { logger } from "../../runtime/firebase";
 import { describeError } from "../../utils/describe_error";
 
 /**
- * Annonce automatique d'une nouvelle version : toutes les heures, on demande aux deux stores ce qui est RÉELLEMENT
+ * Annonce automatique d'une nouvelle version : toutes les 3 heures, on demande aux deux stores ce qui est RÉELLEMENT
  * en ligne, et quand cela change on envoie une notification push au sujet de la plateforme. Aucune saisie à faire.
  *
  * - iOS : API publique d'Apple (version publiée).

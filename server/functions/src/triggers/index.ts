@@ -53,10 +53,10 @@ export const onWriteMatchSearch = onDocumentWritten(
 );
 
 /**
- * Nouvelle version en ligne : toutes les heures, lecture des deux stores et notification push au sujet de la
+ * Nouvelle version en ligne : toutes les 3 heures, lecture des deux stores et notification push au sujet de la
  * plateforme quand la version publiée change. Le secret Google Play sert à lire la piste production.
  */
 export const checkStoreUpdates = onSchedule(
-  { schedule: "every 60 minutes", timeZone: "Europe/Paris", maxInstances: TRIGGER_MAX_INSTANCES, retryCount: 0, secrets: GOOGLEPLAY_SECRET_PARAMS },
+  { schedule: "every 3 hours", timeZone: "Europe/Paris", maxInstances: TRIGGER_MAX_INSTANCES, retryCount: 0, secrets: GOOGLEPLAY_SECRET_PARAMS },
   checkStoreUpdatesHandler
 );
