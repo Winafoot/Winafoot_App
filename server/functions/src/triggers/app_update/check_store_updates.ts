@@ -79,8 +79,10 @@ export async function runStoreUpdateCheck(deps: CheckDeps): Promise<Platform[]> 
 
   try {
     const live = await deps.fetchIos();
-    if (live != null && live !== state.ios) {
-      if (state.ios != null && isNewerVersion(live, state.ios)) {
+    // Le cache d'Apple peut resservir l'ancienne version juste après une publication : on n'enregistre jamais un
+    // numéro inférieur, sinon la nouvelle version serait annoncée une seconde fois au passage suivant.
+    if (live != null && (state.ios == null || isNewerVersion(live, state.ios))) {
+      if (state.ios != null) {
         await deps.notify("ios");
         announced.push("ios");
       }

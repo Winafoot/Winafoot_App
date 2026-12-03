@@ -266,7 +266,7 @@ abstract class NotifPermissionController {
             false);
 
     if (enable) {
-      return await FirebaseFirestore.instance
+      await FirebaseFirestore.instance
           .collection(userCollection)
           .doc(FirebaseAuth.instance.currentUser!.uid)
           .collection("metadata")
@@ -275,6 +275,10 @@ abstract class NotifPermissionController {
         "fcmToken": await FirebaseMessaging.instance.getToken(),
         "authorized_push_notif_3": true,
       });
+      // Appareil déjà autorisé avant l'ajout du sujet des mises à jour (ou
+      // abonnement raté) : sans cet appel, il ne serait jamais abonné.
+      await _syncUpdatesTopic(true);
+      return;
     }
 
     if (!enable) return;

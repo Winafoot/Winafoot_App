@@ -90,11 +90,11 @@ describe("runStoreUpdateCheck", () => {
     expect(written).toEqual([]);
   });
 
-  it("a rollback is recorded without notifying", async () => {
+  it("ignores an older iOS version served by a stale Apple cache", async () => {
     const { d, written, notified } = deps({ ios: "1.0.3", android: 12 }, { ios: "1.0.2", android: 12 });
     await runStoreUpdateCheck(d);
     expect(notified).toEqual([]);
-    expect(written).toEqual([{ ios: "1.0.2" }]);
+    expect(written).toEqual([]);
   });
 
   it("an unreadable store is skipped without blocking the other", async () => {
