@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:skeleton/skeleton.dart';
@@ -192,6 +193,22 @@ abstract class UserController {
         .doc("security")
         .get();
     return userDoc.data()?["cguAccepted"] ?? false;
+  }
+
+  /// À la connexion : faut-il remettre les notifications push de ce compte ?
+  ///
+  /// Oui quand l'utilisateur les avait activées (`serverEnabled`, ce que la déconnexion ne touche pas) ET que
+  /// l'appareil les autorise encore : réglage local conservé, ou, s'il a été perdu (déconnexion, réinstallation,
+  /// nouveau téléphone), permission du système toujours accordée. Un compte à `false` n'est jamais réactivé.
+  static bool shouldRestorePush({
+    required bool localAuthorized,
+    required bool serverEnabled,
+    required AuthorizationStatus systemStatus,
+  }) {
+    if (!serverEnabled) return false;
+    return localAuthorized ||
+        systemStatus == AuthorizationStatus.authorized ||
+        systemStatus == AuthorizationStatus.provisional;
   }
 
   static Future<bool> isAuthorizedPushNotif() async {

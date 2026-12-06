@@ -1000,6 +1000,12 @@
       "bouton": "Mettre à jour",
       "plus-tard": "Plus tard"
     },
+    "push-invite": {
+      "titre": "Activer les notifications ?",
+      "message": "Soyez prévenu dès qu'une nouvelle version de Wina est disponible, ainsi que de l'actualité de votre équipe.",
+      "bouton": "Activer",
+      "plus-tard": "Plus tard"
+    },
     "test-equipe": {
       "entete": "Test Équipe",
       "titre": "Testez et créez des compositions",

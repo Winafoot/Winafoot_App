@@ -6,6 +6,7 @@ import 'package:wina/view/page/assistant_home_page.dart';
 import 'package:wina/view/page/mon_equipe_screen.dart';
 import 'package:wina/view/widget/app_loader.dart';
 import 'package:wina/view/widget/resume_match_gate.dart';
+import 'package:wina/view/widget/push_invite_prompt.dart';
 import 'package:wina/view/widget/update_available_prompt.dart';
 
 /// Onglet d'accueil de l'utilisateur connecté : la page « Mon équipe », derrière la garde d'accès. Un adjoint
@@ -24,7 +25,9 @@ class HomePage extends ConsumerWidget {
     // Le mur de paiement s'applique aussi en debug : les règles Firestore le font respecter côté serveur,
     // l'ignorer ici ne ferait qu'afficher des erreurs permission-denied.
     return const UpdateAvailablePrompt(
-      child: AccessGuard(child: ResumeMatchGate(child: MonEquipeScreen())),
+      child: PushInvitePrompt(
+        child: AccessGuard(child: ResumeMatchGate(child: MonEquipeScreen())),
+      ),
     );
   }
 }

@@ -208,6 +208,52 @@ class SettingsWebPage extends ConsumerWidget {
                         SettingsItem(
                           title: 'package.settings.section-title.settings'.tr(),
                           children: [
+                            // Notifications push : seul endroit pour les réactiver après un refus ou un
+                            // changement de téléphone (l'écran de permissions ne revient pas).
+                            SettingsNode(
+                              leadingBuilder:
+                                  (_) => const _CircleGlyph(
+                                    asset: 'assets/svg/ic_notif.svg',
+                                  ),
+                              title:
+                                  'package.settings.node.push-notif.title'
+                                      .tr(),
+                              subtitle:
+                                  (ref
+                                              .watch(userProvider)
+                                              .metadata
+                                              ?.enablePushNotification ??
+                                          false)
+                                      ? 'utils.activate'.tr()
+                                      : 'utils.deactivate'.tr(),
+                              trailingBuilder: (isSelected) {
+                                final enabled =
+                                    ref
+                                        .watch(userProvider)
+                                        .metadata
+                                        ?.enablePushNotification ??
+                                    false;
+                                return KosmosSwicth(
+                                  isActive: enabled,
+                                  onSwipe: (newVal) async {
+                                    final granted =
+                                        await NotifPermissionController.setPushNotificationPermission(
+                                          context,
+                                          ref,
+                                          newVal,
+                                          FirebaseAuth.instance.currentUser!.uid,
+                                        );
+                                    // Permission refusée au niveau du téléphone : seul son réglage peut la rendre.
+                                    if (newVal && !granted && context.mounted) {
+                                      await SettingsController.permissionToRedirectToSettings(
+                                        context,
+                                        'notification',
+                                      );
+                                    }
+                                  },
+                                );
+                              },
+                            ),
                             SettingsNode(
                               leadingBuilder:
                                   (_) => const _CircleGlyph(

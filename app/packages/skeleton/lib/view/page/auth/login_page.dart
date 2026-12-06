@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -836,10 +837,27 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
     }
 
-    final userPushNotif =
-        (await LocalConfigController.getData<bool?>("authorized_push_notif") ==
-                true) &&
-            await UserController.isAuthorizedPushNotif();
+    final bool localPushAuthorized =
+        await LocalConfigController.getData<bool?>("authorized_push_notif") ==
+            true;
+    final bool serverPushEnabled = await UserController.isAuthorizedPushNotif();
+    // Le réglage local est effacé à chaque déconnexion (et perdu à la réinstallation) alors que le compte garde
+    // « notifications activées » : on regarde donc aussi la permission du système, sans afficher de fenêtre,
+    // plutôt que de couper les notifications à chaque reconnexion.
+    var systemPushStatus = AuthorizationStatus.notDetermined;
+    if (serverPushEnabled && !localPushAuthorized) {
+      try {
+        systemPushStatus = (await FirebaseMessaging.instance
+                .getNotificationSettings()
+                .timeout(const Duration(seconds: 5)))
+            .authorizationStatus;
+      } catch (_) {}
+    }
+    final userPushNotif = UserController.shouldRestorePush(
+      localAuthorized: localPushAuthorized,
+      serverEnabled: serverPushEnabled,
+      systemStatus: systemPushStatus,
+    );
     if (userPushNotif) {
       // Fire-and-forget : la configuration push ne doit jamais bloquer le
       // login. Les appels Firebase Messaging peuvent rester suspendus si
