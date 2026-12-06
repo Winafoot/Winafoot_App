@@ -6,7 +6,7 @@ import 'package:wina/config/legal_links.dart';
 import 'package:wina/routes/app_router.gr.dart';
 import 'package:wina/services/coach_registration.dart';
 import 'package:wina/services/register_validation.dart';
-import 'package:wina/view/page/verify_email_page.dart';
+import 'package:wina/view/page/verify_phone_page.dart';
 import 'package:wina/view/widget/app_notif.dart';
 import 'package:wina/view/widget/check_profil_form.dart';
 import 'package:wina/view/widget/social_sign_in_ui.dart';
@@ -110,13 +110,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     }
 
     if (!mounted) return;
-    // Le code de vérification est parti avec l'inscription : le coach le saisit
-    // ici, ou passe (« Plus tard ») sans bloquer l'entrée dans l'app.
+    // Le coach confirme son numéro par SMS, ou passe (« Plus tard ») sans bloquer
+    // l'entrée dans l'app.
     await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder:
-            (_) => VerifyEmailPage(email: _email.text.trim().toLowerCase()),
-      ),
+      MaterialPageRoute<bool>(builder: (_) => const VerifyPhonePage()),
     );
     await _enterApp();
   }

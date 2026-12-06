@@ -35,6 +35,12 @@ export const verifyEmailCode = onCall(
   PUBLIC,
   limitedAuthedCallableAdapter("callables/auth/verify_email_code_secured", { scope: "verify-code", perUid: LIMITS.verifyCodeUid }),
 );
+// Authentifié : copie dans la fiche le numéro de téléphone que le SMS vient de vérifier (lu sur le compte Auth, jamais
+// envoyé par le client) et pose `verifiedPhone`.
+export const confirmPhone = onCall(
+  PUBLIC,
+  limitedAuthedCallableAdapter("callables/auth/confirm_phone_secured", { scope: "confirm-phone", perUid: LIMITS.confirmPhoneUid }),
+);
 // Public (avant connexion) : échange le code reçu par sendResetPassword contre un nouveau mot de passe.
 // Même réponse pour un compte inconnu et pour un mauvais code ; limité par IP ici, et par code (5 essais).
 export const confirmPasswordReset = onCall(

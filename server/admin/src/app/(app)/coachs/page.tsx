@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { listLastSignIns } from "@/lib/callables";
 import { useCoaches, type Coach } from "@/lib/data";
 import { TEAM_CATEGORIES, TEAM_FORMATS } from "@/lib/team-options";
-import { formatDate, formatDateTime, toDate } from "@/lib/utils";
+import { coachPhone, formatDate, formatDateTime, formatPhone, toDate } from "@/lib/utils";
 
 type StatusFilter = "all" | "active" | "disabled" | "incomplete";
 
@@ -62,13 +62,32 @@ export default function CoachesPage() {
       {
         id: "name",
         header: "Coach",
-        accessorFn: (c) => `${c.coachName ?? c.firstname ?? ""} ${c.email ?? ""}`.trim(),
+        accessorFn: (c) => {
+          const phone = coachPhone(c)?.number;
+          // Le numéro est cherchable tel que stocké (+33612345678) comme affiché (06 12 34 56 78).
+          return `${c.coachName ?? c.firstname ?? ""} ${c.email ?? ""} ${phone ?? ""} ${phone ? formatPhone(phone) : ""}`.trim();
+        },
         cell: ({ row }) => (
           <div className="min-w-0">
             <p className="truncate font-medium">{row.original.coachName ?? row.original.firstname ?? "—"}</p>
             <p className="truncate text-xs text-muted-foreground">{row.original.email}</p>
           </div>
         ),
+      },
+      {
+        id: "phone",
+        header: "Téléphone",
+        accessorFn: (c) => coachPhone(c)?.number ?? "",
+        cell: ({ row }) => {
+          const phone = coachPhone(row.original);
+          if (phone == null) return "—";
+          return (
+            <div className="whitespace-nowrap">
+              <p>{formatPhone(phone.number)}</p>
+              {!phone.verified && <p className="text-xs text-muted-foreground">non vérifié</p>}
+            </div>
+          );
+        },
       },
       { id: "team", header: "Équipe", accessorFn: (c) => c.teamName ?? "", cell: ({ row }) => row.original.teamName ?? "—" },
       {

@@ -24,6 +24,10 @@ export interface Subscription {
 export interface Coach {
   id: string;
   email?: string;
+  /** Numéro saisi : le coach peut le modifier, il ne prouve rien. */
+  phone?: string | null;
+  /** Numéro confirmé par SMS (écrit par le serveur seul, callable confirmPhone). */
+  verifiedPhone?: string;
   firstname?: string;
   coachName?: string;
   teamName?: string;

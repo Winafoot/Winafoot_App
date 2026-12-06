@@ -1,10 +1,8 @@
-import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:kosmos_auth/kosmos_auth.dart' show KosmosAuth;
 import 'package:wina/config/skeleton_config.dart' show kCloudRegion;
 
 /// Cause d'un échec d'inscription, à traduire en message pour le coach.
@@ -66,9 +64,8 @@ abstract class CoachRegistration {
       throw const RegistrationException(RegistrationError.network);
     }
 
-    final UserCredential credential;
     try {
-      credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: address,
         password: password,
       );
@@ -82,12 +79,7 @@ abstract class CoachRegistration {
       // Le compte existe : le coach peut se connecter à la main.
       throw const RegistrationException(RegistrationError.unknown);
     }
-
-    final String? uid = credential.user?.uid;
-    if (uid != null) {
-      // Best-effort : un échec d'envoi ne doit pas bloquer l'entrée dans l'app.
-      unawaited(KosmosAuth.sendEmailVerification(uid, region: kCloudRegion));
-    }
+    // Aucun e-mail de vérification : le numéro de téléphone est confirmé par SMS juste après (VerifyPhonePage).
   }
 
   @visibleForTesting

@@ -53,6 +53,7 @@ describe("exposed surface", () => {
     "phoneIsAlreadyUsed",
     "sendResetPassword",
     "verifyEmailCode",
+    "confirmPhone",
     "confirmPasswordReset",
     "sendEmailVerification",
     "registerCoach",
@@ -118,7 +119,7 @@ describe("exposed surface", () => {
 // inaperçu.
 describe("wiring of the hardened callables", () => {
   // L'adaptateur authentifié refuse l'appel AVANT de charger le module du handler.
-  it.each(["sendEmailVerification", "verifyEmailCode", "completeSocialSignup", "deleteAccount", "addNotification", "createPlayer", "deletePlayer", "getSearchKey", "createLinkedTeam", "resetLinkedTeamPassword", "grantTestSubscription", "redeemPromoCode"])(
+  it.each(["sendEmailVerification", "verifyEmailCode", "confirmPhone", "completeSocialSignup", "deleteAccount", "addNotification", "createPlayer", "deletePlayer", "getSearchKey", "createLinkedTeam", "resetLinkedTeamPassword", "grantTestSubscription", "redeemPromoCode"])(
     "%s rejects an anonymous caller",
     async (name) => {
       const callable = (callables as Record<string, any>)[name];
@@ -210,7 +211,7 @@ describe("wiring of the hardened callables", () => {
 // se transforme alors en facture (le coupe-circuit budgétaire met ensuite toute l'app en
 // maintenance).
 describe("instance cap of the public functions", () => {
-  it.each(["emailIsAlreadyUsed", "phoneIsAlreadyUsed", "sendResetPassword", "confirmPasswordReset", "sendEmailVerification", "verifyEmailCode", "registerCoach", "completeSocialSignup", "deleteAccount", "addNotification", "getSearchKey", "createLinkedTeam", "resetLinkedTeamPassword", "grantTestSubscription", "redeemPromoCode"])(
+  it.each(["emailIsAlreadyUsed", "phoneIsAlreadyUsed", "sendResetPassword", "confirmPasswordReset", "sendEmailVerification", "verifyEmailCode", "confirmPhone", "registerCoach", "completeSocialSignup", "deleteAccount", "addNotification", "getSearchKey", "createLinkedTeam", "resetLinkedTeamPassword", "grantTestSubscription", "redeemPromoCode"])(
     "callable %s is capped",
     (name) => {
       expect((callables as Record<string, any>)[name].__endpoint.maxInstances).toBe(PUBLIC_MAX_INSTANCES);
@@ -251,6 +252,7 @@ describe("rate limiting wiring", () => {
     ["registerCoach", "limitedPublicCallableAdapter"],
     ["sendEmailVerification", "limitedAuthedCallableAdapter"],
     ["verifyEmailCode", "limitedAuthedCallableAdapter"],
+    ["confirmPhone", "limitedAuthedCallableAdapter"],
     ["completeSocialSignup", "limitedAuthedCallableAdapter"],
     ["deleteAccount", "limitedAuthedCallableAdapter"],
     ["addNotification", "limitedAuthedCallableAdapter"],
@@ -268,6 +270,7 @@ describe("rate limiting wiring", () => {
     ["registerCoach", "perIp"],
     ["sendEmailVerification", "perUid"],
     ["verifyEmailCode", "perUid"],
+    ["confirmPhone", "perUid"],
     ["completeSocialSignup", "perUid"],
     ["deleteAccount", "perUid"],
     ["addNotification", "perUid"],

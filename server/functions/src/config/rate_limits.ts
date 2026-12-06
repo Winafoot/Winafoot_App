@@ -57,6 +57,8 @@ export const LIMITS = {
   // Callables authentifiés : par uid (adaptateur).
   verificationUid: { limit: 6, windowMs: HOUR },
   verifyCodeUid: { limit: 20, windowMs: HOUR },
+  // Copie du numéro vérifié dans la fiche : un appel par vérification réussie, quelques reprises possibles.
+  confirmPhoneUid: { limit: 10, windowMs: HOUR },
   deleteAccountUid: { limit: 3, windowMs: HOUR },
   addNotificationUid: { limit: 60, windowMs: HOUR },
   // Effectif : large devant un usage humain (un effectif de 20 se saisit en une fois), bas devant un script.

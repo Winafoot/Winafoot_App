@@ -13,6 +13,7 @@ import { LinkedTeamsCard } from "@/components/linked-teams-card";
 import { CoachStatusBadge, SubscriptionBadge } from "@/components/coach-badges";
 import { PageHeader } from "@/components/page-header";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,7 +21,7 @@ import { deleteCoach, errorMessage, resendInvite, setCoachDisabled, setCoachSubs
 import { hasLiveAccess, type Coach } from "@/lib/data";
 import { db } from "@/lib/firebase";
 import { TEAM_CATEGORIES, TEAM_DIVISIONS } from "@/lib/team-options";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { coachPhone, formatDate, formatDateTime, formatPhone } from "@/lib/utils";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -113,6 +114,17 @@ function CoachDetail({ uid }: { uid: string }) {
           </CardHeader>
           <CardContent>
             <dl className="grid grid-cols-2 gap-4">
+              <Field label="Téléphone">
+                {(() => {
+                  const phone = coachPhone(coach);
+                  return phone ? (
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      {formatPhone(phone.number)}
+                      <Badge variant={phone.verified ? "default" : "secondary"}>{phone.verified ? "Vérifié" : "Non vérifié"}</Badge>
+                    </span>
+                  ) : null;
+                })()}
+              </Field>
               <Field label="Équipe">{coach.teamName}</Field>
               <Field label="Format">{coach.teamFormat ? `Foot à ${coach.teamFormat}` : null}</Field>
               <Field label="Catégorie">{TEAM_CATEGORIES[coach.category ?? ""] ?? coach.category}</Field>
