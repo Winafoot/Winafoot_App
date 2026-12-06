@@ -18,6 +18,8 @@ export const BUNDLE_ID = "fr.winafoot.app";
 export const STATE_DOC = "app_state/store_versions";
 export const TOPIC_IOS = "app_updates_ios";
 export const TOPIC_ANDROID = "app_updates_android";
+/** Sujet commun : appareils abonnés par le serveur (plateforme inconnue), voir sync_topic_subscriptions.ts. */
+export const TOPIC_ALL = "app_updates_all";
 
 export type Platform = "ios" | "android";
 
@@ -114,15 +116,33 @@ async function fetchIosVersion(): Promise<string | undefined> {
   return parseAppleVersion(await response.json());
 }
 
+const ANNOUNCE_TITLE = "Wina";
+const ANNOUNCE_BODY = "Une nouvelle version est disponible. Mettez votre application à jour.";
+const ANNOUNCE_DATA = { type: "app_update", route: "app_update" };
+
+/**
+ * Message d'annonce pour une plateforme. Il vise le sujet de la plateforme (appareils abonnés par l'app) OU le sujet
+ * commun (appareils abonnés par le serveur, plateforme inconnue) : une condition ne livre qu'une fois par appareil.
+ * Le contenu visible n'existe que pour la plateforme annoncée (bloc `apns` ou bloc `android`, ni `notification` ni
+ * `data` au niveau racine) : l'autre plateforme, même abonnée au sujet commun, ne reçoit rien à afficher.
+ */
+export function buildAnnouncement(platform: Platform): messaging.Message {
+  const own = platform === "ios" ? TOPIC_IOS : TOPIC_ANDROID;
+  const condition = `'${own}' in topics || '${TOPIC_ALL}' in topics`;
+  if (platform === "ios") {
+    return {
+      condition,
+      apns: { headers: { "apns-priority": "10" }, payload: { aps: { alert: { title: ANNOUNCE_TITLE, body: ANNOUNCE_BODY } }, ...ANNOUNCE_DATA } },
+    };
+  }
+  return {
+    condition,
+    android: { priority: "high", notification: { title: ANNOUNCE_TITLE, body: ANNOUNCE_BODY }, data: ANNOUNCE_DATA },
+  };
+}
+
 async function notifyTopic(platform: Platform): Promise<void> {
-  await messaging().send({
-    topic: platform === "ios" ? TOPIC_IOS : TOPIC_ANDROID,
-    notification: {
-      title: "Wina",
-      body: "Une nouvelle version est disponible. Mettez votre application à jour.",
-    },
-    data: { type: "app_update", route: "app_update" },
-  });
+  await messaging().send(buildAnnouncement(platform));
 }
 
 /** Passage réel : stores, Firestore et FCM. */

@@ -14,7 +14,8 @@
     "backfill-player-count": "tsx scripts/backfill-player-count.ts",
     "grant-existing-access": "tsx scripts/grant-existing-access.ts",
     "grant-test-subscription": "tsx scripts/grant-test-subscription.ts",
-    "algolia-reindex": "tsx scripts/algolia-reindex.ts"
+    "algolia-reindex": "tsx scripts/algolia-reindex.ts",
+    "subscribe-update-topics": "tsx scripts/subscribe-update-topics.ts"
   },
   "engines": {
     "node": "22"

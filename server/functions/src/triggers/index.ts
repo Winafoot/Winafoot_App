@@ -2,6 +2,7 @@ import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onBudgetAlertHandler } from "./billing/on_budget_alert";
 import { checkStoreUpdatesHandler } from "./app_update/check_store_updates";
+import { syncTopicSubscriptionsHandler } from "./app_update/sync_topic_subscriptions";
 import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated, onDocumentWritten } from "firebase-functions/v2/firestore";
 import { ALGOLIA_ENABLED } from "../config/algolia";
 import { BUDGET_ALERT_MAX_INSTANCES, TRIGGER_MAX_INSTANCES } from "../config/rate_limits";
@@ -58,5 +59,9 @@ export const onWriteMatchSearch = onDocumentWritten(
  */
 export const checkStoreUpdates = onSchedule(
   { schedule: "every 3 hours", timeZone: "Europe/Paris", maxInstances: TRIGGER_MAX_INSTANCES, retryCount: 0, secrets: GOOGLEPLAY_SECRET_PARAMS },
-  checkStoreUpdatesHandler
+  async () => {
+    // D'abord les abonnements (appareils anciens ou nouveaux jetons), puis la vérification des stores.
+    await syncTopicSubscriptionsHandler();
+    await checkStoreUpdatesHandler();
+  }
 );
