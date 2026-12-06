@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:in_app_update/in_app_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:wina/billing/store_links.dart';
 
 /// Version publiée sur le store et lien de sa fiche.
 @immutable
@@ -25,8 +26,9 @@ class StoreRelease {
 /// Toute erreur (réseau, store muet, app hors store) renvoie `null` : jamais de carte à tort.
 abstract final class StoreVersion {
   static const String bundleId = 'fr.winafoot.app';
-  static const String androidUrl =
-      'https://play.google.com/store/apps/details?id=$bundleId';
+  /// Fiche Google Play, assemblée à l'exécution : le binaire iOS ne doit contenir aucune adresse Google Play
+  /// (App Store, guideline 2.3.10).
+  static String get androidUrl => appListingUri(TargetPlatform.android)!.toString();
 
   /// Compare deux versions « x.y.z » numériquement : « 1.0.10 » > « 1.0.2 ». Une partie manquante vaut 0 ; une
   /// version illisible n'est jamais plus récente.
@@ -98,7 +100,7 @@ abstract final class StoreVersion {
           if (info.updateAvailability != UpdateAvailability.updateAvailable) {
             return null;
           }
-          return const StoreRelease(version: '', url: androidUrl);
+          return StoreRelease(version: '', url: androidUrl);
         default:
           return null;
       }

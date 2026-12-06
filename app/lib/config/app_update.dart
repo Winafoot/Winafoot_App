@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:wina/billing/store_links.dart';
 
 /// Mise à jour forcée, pilotée par `app_config/metadata` :
 ///
@@ -48,6 +49,15 @@ abstract final class AppUpdate {
     final String url = value.trim();
     return url.isEmpty ? null : url;
   }
+
+  /// Lien du store pour la page de mise à jour : celui de `metadata` s'il y en a un (le back-office peut le
+  /// remplacer), sinon la fiche de l'app sur le store de l'appareil. Sans cela, la page n'aurait aucun bouton
+  /// tant que `storeUrl` n'est pas renseigné dans Firestore.
+  static String? storeUrlOrDefault(
+    Map<String, dynamic>? metadata,
+    String? platformKey, [
+    TargetPlatform? platform,
+  ]) => storeUrlFor(metadata, platformKey) ?? appListingUri(platform)?.toString();
 
   /// `true` si le build courant est connu et strictement inférieur au build
   /// minimal exigé.

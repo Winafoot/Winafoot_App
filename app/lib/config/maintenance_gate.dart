@@ -66,7 +66,7 @@ class MaintenanceGate {
               currentBuild: currentBuild,
               platformKey: platformKey,
             );
-            final String? storeUrl = AppUpdate.storeUrlFor(
+            final String? storeUrl = AppUpdate.storeUrlOrDefault(
               metadata,
               platformKey,
             );
