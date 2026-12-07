@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -42,6 +43,15 @@ class VerifyPhonePage extends StatefulWidget {
         return 'Envoi de SMS momentanément indisponible. Réessayez plus tard.';
       case 'operation-not-allowed':
         return 'La vérification par SMS n’est pas disponible pour ce numéro.';
+      case 'web-context-cancelled':
+      case 'web-context-canceled':
+        return 'La vérification a été interrompue. Réessayez et laissez la page se terminer.';
+      case 'captcha-check-failed':
+      case 'missing-client-identifier':
+      case 'app-not-authorized':
+      case 'invalid-app-credential':
+      case 'missing-app-credential':
+        return 'L’application n’a pas pu être vérifiée. Réessayez dans un instant.';
       case 'network-request-failed':
         return 'Connexion impossible. Vérifiez votre réseau.';
       default:
@@ -87,8 +97,13 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
       return false;
     }
     if (!resend) setState(() => _busy = true);
-    bool sent = false;
-    String? failure;
+    // `verifyPhoneNumber` rend la main dès que l'envoi est lancé : la réponse de Firebase (code envoyé ou refus)
+    // arrive plus tard, dans les rappels. On attend donc l'un d'eux avant de conclure, sinon un refus n'est jamais vu.
+    final Completer<String?> outcome = Completer<String?>();
+    void finish(String? failure) {
+      if (!outcome.isCompleted) outcome.complete(failure);
+    }
+
     try {
       await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: e164,
@@ -96,20 +111,27 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
         forceResendingToken: resend ? _resendToken : null,
         // Android : le SMS est lu automatiquement, le code n'a pas à être saisi.
         verificationCompleted: (PhoneAuthCredential credential) {
+          finish(null);
           if (mounted) _link(credential);
         },
         verificationFailed: (FirebaseAuthException e) {
-          failure = VerifyPhonePage.messageFor(e.code);
+          developer.log(
+            'verifyPhoneNumber refusé : ${e.code}',
+            name: 'VerifyPhone',
+            error: e,
+          );
+          finish(VerifyPhonePage.messageFor(e.code));
         },
         codeSent: (String verificationId, int? resendToken) {
-          sent = true;
-          if (!mounted) return;
-          setState(() {
-            _e164 = e164;
-            _verificationId = verificationId;
-            _resendToken = resendToken;
-            _error = false;
-          });
+          if (mounted) {
+            setState(() {
+              _e164 = e164;
+              _verificationId = verificationId;
+              _resendToken = resendToken;
+              _error = false;
+            });
+          }
+          finish(null);
         },
         codeAutoRetrievalTimeout: (String verificationId) {
           if (mounted && _verificationId != null) _verificationId = verificationId;
@@ -122,20 +144,24 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
         error: e,
         stackTrace: st,
       );
-      failure = VerifyPhonePage.messageFor(e is FirebaseAuthException ? e.code : '');
+      finish(VerifyPhonePage.messageFor(e is FirebaseAuthException ? e.code : ''));
     }
-    if (!mounted) return sent;
+    final String? failure = await outcome.future.timeout(
+      const Duration(seconds: 75),
+      onTimeout: () => 'Aucune réponse de Firebase. Vérifiez votre connexion et réessayez.',
+    );
+    if (!mounted) return failure == null;
     setState(() => _busy = false);
-    if (failure != null && !sent) {
+    if (failure != null) {
       showAppNotif(
         context,
         title: 'Envoi impossible',
-        subTitle: failure!,
+        subTitle: failure,
         success: false,
       );
       return false;
     }
-    return sent;
+    return true;
   }
 
   Future<void> _submitCode() async {

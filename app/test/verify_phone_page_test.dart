@@ -11,6 +11,12 @@ void main() {
       expect(VerifyPhonePage.messageFor('operation-not-allowed'), contains('pas disponible'));
     });
 
+    test('traduit les erreurs de vérification de l’app sur iOS', () {
+      expect(VerifyPhonePage.messageFor('web-context-cancelled'), contains('interrompue'));
+      expect(VerifyPhonePage.messageFor('captcha-check-failed'), contains('vérifiée'));
+      expect(VerifyPhonePage.messageFor('missing-client-identifier'), contains('vérifiée'));
+    });
+
     test('donne un message neutre pour une erreur inconnue', () {
       expect(VerifyPhonePage.messageFor('quelque-chose'), contains('Réessayez'));
       expect(VerifyPhonePage.messageFor(''), contains('Réessayez'));
