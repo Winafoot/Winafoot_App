@@ -6,6 +6,7 @@ import 'package:wina/view/page/assistant_home_page.dart';
 import 'package:wina/view/page/mon_equipe_screen.dart';
 import 'package:wina/view/widget/app_loader.dart';
 import 'package:wina/view/widget/resume_match_gate.dart';
+import 'package:wina/view/widget/phone_invite_prompt.dart';
 import 'package:wina/view/widget/push_invite_prompt.dart';
 import 'package:wina/view/widget/update_available_prompt.dart';
 
@@ -26,7 +27,9 @@ class HomePage extends ConsumerWidget {
     // l'ignorer ici ne ferait qu'afficher des erreurs permission-denied.
     return const UpdateAvailablePrompt(
       child: PushInvitePrompt(
-        child: AccessGuard(child: ResumeMatchGate(child: MonEquipeScreen())),
+        child: PhoneInvitePrompt(
+          child: AccessGuard(child: ResumeMatchGate(child: MonEquipeScreen())),
+        ),
       ),
     );
   }

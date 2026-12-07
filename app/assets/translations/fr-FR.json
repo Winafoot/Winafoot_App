@@ -1000,6 +1000,14 @@
       "bouton": "Mettre à jour",
       "plus-tard": "Plus tard"
     },
+    "phone-invite": {
+      "titre": "Votre numéro de téléphone",
+      "message": "Ajoutez votre numéro pour que l'équipe Wina puisse vous joindre. C'est facultatif.",
+      "bouton": "Enregistrer",
+      "plus-tard": "Plus tard",
+      "invalide": "Numéro invalide, par exemple 06 12 34 56 78.",
+      "echec": "Enregistrement impossible. Réessayez."
+    },
     "push-invite": {
       "titre": "Activer les notifications ?",
       "message": "Soyez prévenu dès qu'une nouvelle version de Wina est disponible, ainsi que de l'actualité de votre équipe.",

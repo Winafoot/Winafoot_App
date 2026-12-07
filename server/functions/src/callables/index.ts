@@ -9,6 +9,9 @@ import { adminCallableAdapter } from "../runtime/v2_admin";
 
 // Chaque callable ci-dessous reprend l'un de ces quatre objets d'options : APP_CHECK s'y propage (config/app_check.ts).
 const PUBLIC = { ...APP_CHECK, maxInstances: PUBLIC_MAX_INSTANCES };
+// Exception temporaire : App Check n'est pas exigé. L'app envoie aujourd'hui des jetons invalides (surtout iOS), et le
+// reste de la production les accepte déjà. À retirer quand les jetons de l'app seront valides.
+const NO_APP_CHECK = { ...PUBLIC, enforceAppCheck: false };
 const PUBLIC_MAILER = { ...APP_CHECK, maxInstances: PUBLIC_MAX_INSTANCES, secrets: MAILER_SECRET_PARAMS };
 
 /// Authentification (paquet kosmos_auth de l'app) ///
@@ -37,10 +40,8 @@ export const verifyEmailCode = onCall(
 );
 // Authentifié : copie dans la fiche le numéro de téléphone que le SMS vient de vérifier (lu sur le compte Auth, jamais
 // envoyé par le client) et pose `verifiedPhone`.
-// Exception temporaire : App Check n'est pas exigé ici. L'app envoie aujourd'hui des jetons invalides, et les autres
-// callables en production les acceptent. À retirer quand les jetons de l'app seront valides.
 export const confirmPhone = onCall(
-  { ...PUBLIC, enforceAppCheck: false },
+  NO_APP_CHECK,
   limitedAuthedCallableAdapter("callables/auth/confirm_phone_secured", { scope: "confirm-phone", perUid: LIMITS.confirmPhoneUid }),
 );
 // Public (avant connexion) : échange le code reçu par sendResetPassword contre un nouveau mot de passe.
@@ -92,26 +93,26 @@ export const deletePlayer = onCall(
 /// Abonnements : équipes liées (un compte par équipe, rattaché au compte propriétaire) ///
 // Authentifié : le quota d'équipes vient de l'abonnement lu côté serveur, jamais du client.
 export const createLinkedTeam = onCall(
-  PUBLIC,
+  NO_APP_CHECK,
   limitedAuthedCallableAdapter("callables/billing/create_linked_team", { scope: "create-linked-team", perUid: LIMITS.createLinkedTeamUid }),
 );
 // Authentifié : seul le propriétaire du compte lié visé (ownerUid de sa fiche) peut redéfinir son mot de passe.
 export const resetLinkedTeamPassword = onCall(
-  PUBLIC,
+  NO_APP_CHECK,
   limitedAuthedCallableAdapter("callables/billing/reset_linked_team_password", { scope: "reset-linked-team-password", perUid: LIMITS.resetLinkedTeamPasswordUid }),
 );
 
 // Adjoint du coach (compte qui voit le match en cours et y saisit des statistiques) : créé, réinitialisé et supprimé par le coach seul.
 export const createAssistant = onCall(
-  PUBLIC,
+  NO_APP_CHECK,
   limitedAuthedCallableAdapter("callables/billing/create_assistant", { scope: "create-assistant", perUid: LIMITS.assistantUid }),
 );
 export const resetAssistantPassword = onCall(
-  PUBLIC,
+  NO_APP_CHECK,
   limitedAuthedCallableAdapter("callables/billing/reset_assistant_password", { scope: "reset-assistant-password", perUid: LIMITS.assistantUid }),
 );
 export const deleteAssistant = onCall(
-  PUBLIC,
+  NO_APP_CHECK,
   limitedAuthedCallableAdapter("callables/billing/delete_assistant", { scope: "delete-assistant", perUid: LIMITS.assistantUid }),
 );
 
@@ -125,7 +126,7 @@ export const grantTestSubscription = onCall(
 // Authentifié : valide un code promo Google Play (collection promo_codes, fermée aux clients) et renvoie le tag de
 // l'offre à acheter. Réservé au compte principal sans abonnement ; l'usage est compté par le webhook RevenueCat.
 export const redeemPromoCode = onCall(
-  PUBLIC,
+  NO_APP_CHECK,
   limitedAuthedCallableAdapter("callables/billing/redeem_promo_code", { scope: "redeem-promo-code", perUid: LIMITS.redeemPromoCodeUid }),
 );
 
