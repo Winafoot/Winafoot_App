@@ -19,6 +19,8 @@ void main() {
 
     test('donne un message neutre pour une erreur inconnue', () {
       expect(VerifyPhonePage.messageFor('quelque-chose'), contains('Réessayez'));
+      expect(VerifyPhonePage.messageFor('quelque-chose'), contains('(code : quelque-chose)'));
+      expect(VerifyPhonePage.messageFor(''), isNot(contains('code :')));
       expect(VerifyPhonePage.messageFor(''), contains('Réessayez'));
     });
   });

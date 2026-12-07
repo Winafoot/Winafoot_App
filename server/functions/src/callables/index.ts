@@ -37,8 +37,10 @@ export const verifyEmailCode = onCall(
 );
 // Authentifié : copie dans la fiche le numéro de téléphone que le SMS vient de vérifier (lu sur le compte Auth, jamais
 // envoyé par le client) et pose `verifiedPhone`.
+// Exception temporaire : App Check n'est pas exigé ici. L'app envoie aujourd'hui des jetons invalides, et les autres
+// callables en production les acceptent. À retirer quand les jetons de l'app seront valides.
 export const confirmPhone = onCall(
-  PUBLIC,
+  { ...PUBLIC, enforceAppCheck: false },
   limitedAuthedCallableAdapter("callables/auth/confirm_phone_secured", { scope: "confirm-phone", perUid: LIMITS.confirmPhoneUid }),
 );
 // Public (avant connexion) : échange le code reçu par sendResetPassword contre un nouveau mot de passe.

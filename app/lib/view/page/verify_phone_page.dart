@@ -55,7 +55,10 @@ class VerifyPhonePage extends StatefulWidget {
       case 'network-request-failed':
         return 'Connexion impossible. Vérifiez votre réseau.';
       default:
-        return 'Vérification impossible. Réessayez dans un instant.';
+        // Le code est ajouté pour qu'une erreur inconnue puisse être signalée telle quelle.
+        return code.isEmpty
+            ? 'Vérification impossible. Réessayez dans un instant.'
+            : 'Vérification impossible. Réessayez dans un instant. (code : $code)';
     }
   }
 
@@ -249,7 +252,7 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
   @override
   Widget build(BuildContext context) {
     return CheckProfilScaffold(
-      title: 'Confirmez votre numéro',
+      title: 'Vérifiez votre compte avec votre numéro de téléphone',
       portraitOnPhone: true,
       children: <Widget>[
         if (!_codeStep) ...<Widget>[

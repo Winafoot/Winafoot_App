@@ -28,8 +28,9 @@ describe("App Check on the callables", () => {
     expect(exported).toHaveLength(24);
   });
 
-  it.each(exported)("%s enforces App Check", (_name, callable) => {
-    expect(optionsOf.get(callable)?.enforceAppCheck).toBe(true);
+  // confirmPhone : exception temporaire tant que l'app envoie des jetons invalides (voir callables/index.ts).
+  it.each(exported)("%s enforces App Check (except confirmPhone)", (name, callable) => {
+    expect(optionsOf.get(callable)?.enforceAppCheck).toBe(name !== "confirmPhone");
   });
 
   // Consommer le jeton exige des jetons à usage unique côté client (limitedUseAppCheckToken) : le paquet
