@@ -9,6 +9,7 @@ import 'package:wina/config/phone_scale.dart';
 import 'package:wina/config/theme.dart';
 import 'package:wina/config/legal_links.dart';
 import 'package:wina/services/social_sign_in.dart';
+import 'package:wina/view/page/verify_phone_page.dart';
 import 'package:wina/view/widget/app_notif.dart';
 import 'package:wina/view/widget/check_profil_form.dart';
 
@@ -20,7 +21,8 @@ List<AuthTiers> availableSocialTiers() {
 }
 
 /// Connexion Google / Apple depuis un écran : demande les CGU à un nouveau coach
-/// et affiche les erreurs. Renvoie `true` quand le coach est connecté.
+/// et affiche les erreurs. Un compte tout juste créé passe par la vérification du numéro par SMS, comme à l'inscription
+/// par e-mail. Renvoie `true` quand le coach est connecté.
 Future<bool> runSocialSignIn(BuildContext context, AuthTiers tiers) async {
   final SocialProvider provider = switch (tiers) {
     AuthTiers.apple => SocialProvider.apple,
@@ -35,8 +37,12 @@ Future<bool> runSocialSignIn(BuildContext context, AuthTiers tiers) async {
   switch (result.outcome) {
     case SocialSignInOutcome.cancelled:
     case SocialSignInOutcome.signedIn:
-    case SocialSignInOutcome.created:
       break;
+    case SocialSignInOutcome.created:
+      // « Plus tard » reste possible : la vérification ne bloque pas l'entrée dans l'app.
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(builder: (_) => const VerifyPhonePage()),
+      );
     case SocialSignInOutcome.cguRefused:
       showAppNotif(
         context,
