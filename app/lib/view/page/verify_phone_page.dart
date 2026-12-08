@@ -7,12 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:wina/config/phone_scale.dart';
 import 'package:wina/config/skeleton_config.dart' show kCloudRegion;
 import 'package:wina/config/theme.dart';
-import 'package:wina/utils/fr_phone.dart';
+import 'package:wina/utils/app_phone.dart';
 import 'package:wina/view/widget/app_notif.dart';
 import 'package:wina/view/widget/check_profil_form.dart';
 import 'package:wina/view/widget/code_field.dart';
+import 'package:wina/view/widget/phone_field.dart';
 
-/// Confirmation du compte par SMS, à l'inscription : le coach saisit son numéro français, reçoit un code à 6 chiffres
+/// Confirmation du compte par SMS, à l'inscription : le coach choisit son pays, saisit son numéro, reçoit un code à 6 chiffres
 /// et le saisit. Le numéro est alors rattaché à son compte (`linkWithCredential`) et le serveur le copie dans sa fiche
 /// (callable `confirmPhone`).
 ///
@@ -70,7 +71,9 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
   final TextEditingController _phone = TextEditingController();
   final TextEditingController _code = TextEditingController();
 
-  /// Numéro au format +33…, une fois le SMS demandé.
+  PhoneCountry _country = PhoneCountry.fr;
+
+  /// Numéro au format +…, une fois le SMS demandé.
   String? _e164;
   String? _verificationId;
   int? _resendToken;
@@ -88,13 +91,13 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
 
   /// Demande l'envoi du SMS. Renvoie `true` si l'envoi est parti.
   Future<bool> _sendSms({bool resend = false}) async {
-    final String? e164 = resend ? _e164 : FrPhone.normalize(_phone.text);
+    final String? e164 = resend ? _e164 : AppPhone.normalize(_phone.text, _country);
     if (e164 == null) {
       setState(() => _error = true);
       showAppNotif(
         context,
         title: 'Numéro invalide',
-        subTitle: 'Saisissez un numéro de mobile français, par exemple 06 12 34 56 78.',
+        subTitle: 'Saisissez un numéro de mobile, par exemple ${_country.example}.',
         success: false,
       );
       return false;
@@ -264,11 +267,13 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
           cSh(20),
           const CpLabel('Numéro de mobile'),
           cSh(8),
-          CpTextField(
+          PhoneField(
+            country: _country,
+            onCountryChanged: (PhoneCountry c) => setState(() {
+              _country = c;
+              _error = false;
+            }),
             controller: _phone,
-            hint: 'Ex. 06 12 34 56 78',
-            keyboardType: TextInputType.phone,
-            autofillHints: const <String>[AutofillHints.telephoneNumber],
             error: _error,
             onChanged: (_) {
               if (_error) setState(() => _error = false);
@@ -284,7 +289,7 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
           ),
         ] else ...<Widget>[
           Text(
-            'Nous avons envoyé un code à 6 chiffres au ${FrPhone.display(_e164!)}. '
+            'Nous avons envoyé un code à 6 chiffres au ${AppPhone.display(_e164!)}. '
             'Saisissez-le ci-dessous pour confirmer votre numéro.',
             style: AppThemeStyle.regularStyle(cFs(13), AppColor.secondaryLabels),
           ),

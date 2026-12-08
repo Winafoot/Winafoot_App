@@ -1914,6 +1914,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.2"
+  phone_numbers_parser:
+    dependency: "direct main"
+    description:
+      name: phone_numbers_parser
+      sha256: aeb06e2e380cbfb2d48d2ff04e602b8afebdfebc00893b10962f67d28d20957d
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.2.5"
   photo_manager:
     dependency: transitive
     description:

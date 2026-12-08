@@ -17,6 +17,14 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
+declare module "@tanstack/react-table" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData, TValue> {
+    /** Classes de l'en-tête et des cellules, par exemple pour masquer la colonne quand le tableau est étroit. */
+    className?: string;
+  }
+}
+
 /** Tableau avec recherche libre, tri par colonne et pagination côté navigateur. */
 export function DataTable<T>({
   columns,
@@ -128,7 +136,7 @@ export function DataTable<T>({
         {toolbar}
       </div>
 
-      <div className="rounded-lg border bg-card">
+      <div className="@container rounded-lg border bg-card">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
@@ -137,7 +145,7 @@ export function DataTable<T>({
                   const sorted = header.column.getIsSorted();
                   const canSort = header.column.getCanSort();
                   return (
-                    <TableHead key={header.id} aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}>
+                    <TableHead key={header.id} className={header.column.columnDef.meta?.className} aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}>
                       {header.isPlaceholder ? null : canSort ? (
                         <button
                           className="inline-flex items-center gap-1 uppercase hover:text-foreground"
@@ -180,7 +188,7 @@ export function DataTable<T>({
                   tabIndex={onRowClick ? 0 : undefined}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                   ))}
                 </TableRow>
               ))

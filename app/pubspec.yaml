@@ -3,7 +3,7 @@ description: Wina mobile application
 
 publish_to: "none"
 
-version: 1.0.5+1
+version: 1.0.6+1
 
 environment:
   sdk: ">=3.7.2 <4.0.0"
@@ -57,6 +57,7 @@ dependencies:
     path: packages/ui_kosmos_v4
   intl: ^0.20.3
   purchases_flutter: ^10.17.0
+  phone_numbers_parser: ^9.2.5
 
 # flutter_html 3.0.0 appelle html/src/query_selector.dart `matches`, supprimée
 # dans html 0.15.7 (échec de compilation web). À retirer après migration de flutter_html.

@@ -4,10 +4,10 @@ import 'package:wina/view/widget/phone_invite_prompt.dart';
 
 void main() {
   group('shouldAskPhone', () {
-    bool ask(Map<String, dynamic>? profile, {bool asked = false, int days = 30}) =>
-        shouldAskPhone(profile: profile, alreadyAsked: asked, accountAge: Duration(days: days));
+    bool ask(Map<String, dynamic>? profile, {bool asked = false}) =>
+        shouldAskPhone(profile: profile, alreadyAsked: asked);
 
-    test('demande à un ancien compte sans numéro', () {
+    test('demande à un compte sans numéro', () {
       expect(ask(<String, dynamic>{}), isTrue);
       expect(ask(<String, dynamic>{'phone': ' '}), isTrue);
     });
@@ -23,9 +23,8 @@ void main() {
       expect(ask(null), isFalse);
     });
 
-    test('une seule fois, et pas à un compte tout neuf', () {
+    test('une seule fois', () {
       expect(ask(<String, dynamic>{}, asked: true), isFalse);
-      expect(ask(<String, dynamic>{}, days: 1), isFalse);
     });
   });
 

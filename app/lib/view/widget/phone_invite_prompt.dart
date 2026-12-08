@@ -8,20 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:skeleton/skeleton.dart';
 import 'package:wina/config/maintenance_gate.dart';
 import 'package:wina/config/theme.dart';
-import 'package:wina/utils/fr_phone.dart';
+import 'package:wina/utils/app_phone.dart';
 import 'package:wina/view/widget/check_profil_form.dart';
+import 'package:wina/view/widget/phone_field.dart';
 
 /// Faut-il demander son numéro à ce compte ?
 ///
-/// Oui seulement pour la fiche d'un coach (ni adjoint, ni équipe liée) sans aucun numéro, jamais sollicitée, et pas
-/// toute neuve : à l'inscription, l'écran de vérification par SMS vient déjà de le demander.
-bool shouldAskPhone({
-  required Map<String, dynamic>? profile,
-  required bool alreadyAsked,
-  required Duration accountAge,
-  Duration minAccountAge = const Duration(days: 2),
-}) {
-  if (profile == null || alreadyAsked || accountAge < minAccountAge) return false;
+/// Oui seulement pour la fiche d'un coach (ni adjoint, ni équipe liée) sans aucun numéro et jamais sollicitée,
+/// quel que soit l'âge du compte.
+bool shouldAskPhone({required Map<String, dynamic>? profile, required bool alreadyAsked}) {
+  if (profile == null || alreadyAsked) return false;
   if (profile['assistantOf'] != null || profile['ownerUid'] != null) return false;
   bool filled(Object? v) => v is String && v.trim().isNotEmpty;
   return !filled(profile['phone']) && !filled(profile['verifiedPhone']);
@@ -64,12 +60,7 @@ class _PhoneInvitePromptState extends State<PhoneInvitePrompt> {
       final bool done = await LocalConfigController.getData<bool>(PhoneInvitePrompt.flagKey(user.uid)) ?? false;
       if (done) return;
       final DocumentReference<Map<String, dynamic>> ref = FirebaseFirestore.instance.collection('users').doc(user.uid);
-      final DateTime? created = user.metadata.creationTime;
-      final bool show = shouldAskPhone(
-        profile: (await ref.get()).data(),
-        alreadyAsked: done,
-        accountAge: created == null ? const Duration(days: 365) : DateTime.now().difference(created),
-      );
+      final bool show = shouldAskPhone(profile: (await ref.get()).data(), alreadyAsked: done);
       if (!show || _busyElsewhere) return;
       await LocalConfigController.setData(PhoneInvitePrompt.flagKey(user.uid), boolValue: true);
       if (!mounted) return;
@@ -92,7 +83,7 @@ class _PhoneInvitePromptState extends State<PhoneInvitePrompt> {
 class PhoneCollectDialog extends StatefulWidget {
   const PhoneCollectDialog({super.key, required this.onSave});
 
-  /// Reçoit le numéro au format +33…
+  /// Reçoit le numéro au format +…
   final Future<void> Function(String phone) onSave;
 
   @override
@@ -101,6 +92,7 @@ class PhoneCollectDialog extends StatefulWidget {
 
 class _PhoneCollectDialogState extends State<PhoneCollectDialog> {
   final TextEditingController _phone = TextEditingController();
+  PhoneCountry _country = PhoneCountry.fr;
   String? _error;
   bool _busy = false;
 
@@ -112,9 +104,9 @@ class _PhoneCollectDialogState extends State<PhoneCollectDialog> {
 
   Future<void> _save() async {
     if (_busy) return;
-    final String? e164 = FrPhone.normalize(_phone.text);
+    final String? e164 = AppPhone.normalize(_phone.text, _country);
     if (e164 == null) {
-      setState(() => _error = 'app.phone-invite.invalide'.tr());
+      setState(() => _error = 'app.phone-invite.invalide'.tr(namedArgs: <String, String>{'exemple': _country.example}));
       return;
     }
     setState(() {
@@ -158,11 +150,13 @@ class _PhoneCollectDialogState extends State<PhoneCollectDialog> {
                 style: AppThemeStyle.regularStyle(14, AppColor.secondaryLabels),
               ),
               const SizedBox(height: 16),
-              CpTextField(
+              PhoneField(
+                country: _country,
+                onCountryChanged: (PhoneCountry c) => setState(() {
+                  _country = c;
+                  _error = null;
+                }),
                 controller: _phone,
-                hint: 'Ex. 06 12 34 56 78',
-                keyboardType: TextInputType.phone,
-                autofillHints: const <String>[AutofillHints.telephoneNumber],
                 error: _error != null,
                 onChanged: (_) {
                   if (_error != null) setState(() => _error = null);

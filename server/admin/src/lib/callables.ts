@@ -9,7 +9,7 @@ export const createCoach = call<
   { uid: string }
 >("createCoach");
 /** uid → date ISO de la dernière connexion (Firebase Auth) ; null : jamais connecté. */
-export const listLastSignIns = call<Record<string, never>, { lastSignIns: Record<string, string | null> }>("listLastSignIns");
+export const listLastSignIns = call<Record<string, never>, { lastSignIns: Record<string, string | null>; providers?: Record<string, string[]> }>("listLastSignIns");
 export const resendInvite =call<{ uid: string }, { sent: true }>("resendInvite");
 export const setCoachDisabled = call<{ uid: string; disabled: boolean }, { disabled: boolean }>("setCoachDisabled");
 export const deleteCoach = call<{ uid: string }, { deleted: true }>("deleteCoach");

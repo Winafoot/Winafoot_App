@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { auth, firestore } from "firebase-admin";
-import confirmPhone, { FRENCH_E164 } from "../../src/callables/auth/confirm_phone_secured";
+import confirmPhone, { ALLOWED_E164 } from "../../src/callables/auth/confirm_phone_secured";
 
 function caller(uid: string) {
   return { uid, token: {} };
@@ -8,17 +8,25 @@ function caller(uid: string) {
 
 const userDoc = (uid: string) => firestore().collection("users").doc(uid);
 
-describe("FRENCH_E164", () => {
+describe("ALLOWED_E164", () => {
   it("accepts a French mobile or landline in international form", () => {
-    expect(FRENCH_E164.test("+33612345678")).toBe(true);
-    expect(FRENCH_E164.test("+33145678901")).toBe(true);
+    expect(ALLOWED_E164.test("+33612345678")).toBe(true);
+    expect(ALLOWED_E164.test("+33145678901")).toBe(true);
   });
 
   it("rejects other countries and malformed numbers", () => {
-    expect(FRENCH_E164.test("+32470123456")).toBe(false);
-    expect(FRENCH_E164.test("0612345678")).toBe(false);
-    expect(FRENCH_E164.test("+330612345678")).toBe(false);
-    expect(FRENCH_E164.test("+3361234567")).toBe(false);
+    expect(ALLOWED_E164.test("+32470123456")).toBe(false);
+    expect(ALLOWED_E164.test("0612345678")).toBe(false);
+    expect(ALLOWED_E164.test("+330612345678")).toBe(false);
+    expect(ALLOWED_E164.test("+3361234567")).toBe(false);
+  });
+});
+
+describe("ALLOWED_E164 en Afrique francophone", () => {
+  it("accepts the open countries, keeping the leading zero where it is part of the number", () => {
+    for (const phone of ["+242066123456", "+2250707123456", "+2290190011234", "+24106031234", "+221771234567"]) {
+      expect(ALLOWED_E164.test(phone), phone).toBe(true);
+    }
   });
 });
 
@@ -58,7 +66,7 @@ describe("confirmPhone (secured)", () => {
     expect((await userDoc(uid).get()).exists).toBe(false);
   });
 
-  it("refuses a non-French phone", async () => {
+  it("refuses a phone from a country that is not open", async () => {
     const { uid } = await auth().createUser({ email: "be@club.test", phoneNumber: "+32470123456" });
 
     await expect(confirmPhone({}, caller(uid))).rejects.toMatchObject({ code: "failed-precondition" });

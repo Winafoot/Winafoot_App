@@ -13,6 +13,14 @@ describe("listLastSignIns", () => {
     expect(value === null || /^\d{4}-\d{2}-\d{2}T/.test(value)).toBe(true);
   });
 
+  it("returns the sign-in methods of each account", async () => {
+    const uid = await seedCoach("coach@club.test");
+
+    const { providers } = await listLastSignIns({}, { uid: "admin" });
+
+    expect(providers[uid]).toEqual(["password"]);
+  });
+
   it("returns nothing but uids and dates", async () => {
     await seedCoach("coach@club.test");
 

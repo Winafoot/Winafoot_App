@@ -18,17 +18,25 @@ import { coachPhone, formatDate, formatDateTime, formatPhone, toDate } from "@/l
 
 type StatusFilter = "all" | "active" | "disabled" | "incomplete";
 
+const PROVIDER_LABELS: Record<string, string> = { password: "E-mail", "google.com": "Google", "apple.com": "Apple" };
+const providerLabel = (ids?: string[]) => (ids ?? []).map((id) => PROVIDER_LABELS[id] ?? id).join(", ");
+
 export default function CoachesPage() {
   const router = useRouter();
   const { data, loading, error } = useCoaches();
   const [status, setStatus] = useState<StatusFilter>("all");
   // Dernière connexion (Firebase Auth) : chargée à part ; la colonne reste vide tant qu'elle n'est pas arrivée ou en cas d'échec.
   const [lastSignIns, setLastSignIns] = useState<Record<string, string | null> | null>(null);
+  const [providers, setProviders] = useState<Record<string, string[]> | null>(null);
   const [lastSignInsFailed, setLastSignInsFailed] = useState(false);
   useEffect(() => {
     let cancelled = false;
     listLastSignIns({})
-      .then((r) => !cancelled && setLastSignIns(r.lastSignIns))
+      .then((r) => {
+        if (cancelled) return;
+        setLastSignIns(r.lastSignIns);
+        setProviders(r.providers ?? {});
+      })
       .catch((e) => {
         console.error("listLastSignIns", e);
         if (!cancelled) setLastSignInsFailed(true);
@@ -67,40 +75,44 @@ export default function CoachesPage() {
           // Le numéro est cherchable tel que stocké (+33612345678) comme affiché (06 12 34 56 78).
           return `${c.coachName ?? c.firstname ?? ""} ${c.email ?? ""} ${phone ?? ""} ${phone ? formatPhone(phone) : ""}`.trim();
         },
-        cell: ({ row }) => (
-          <div className="min-w-0">
-            <p className="truncate font-medium">{row.original.coachName ?? row.original.firstname ?? "—"}</p>
-            <p className="truncate text-xs text-muted-foreground">{row.original.email}</p>
-          </div>
-        ),
-      },
-      {
-        id: "phone",
-        header: "Téléphone",
-        accessorFn: (c) => coachPhone(c)?.number ?? "",
         cell: ({ row }) => {
           const phone = coachPhone(row.original);
-          if (phone == null) return "—";
           return (
-            <div className="whitespace-nowrap">
-              <p>{formatPhone(phone.number)}</p>
-              {!phone.verified && <p className="text-xs text-muted-foreground">non vérifié</p>}
+            <div className="max-w-40 @2xl:max-w-56">
+              <p className="truncate font-medium">{row.original.coachName ?? row.original.firstname ?? "—"}</p>
+              <p className="truncate text-xs text-muted-foreground">{row.original.email}</p>
+              {phone && (
+                <p className="truncate text-xs text-muted-foreground">
+                  {formatPhone(phone.number)}
+                  {!phone.verified && " · non vérifié"}
+                </p>
+              )}
             </div>
           );
         },
       },
-      { id: "team", header: "Équipe", accessorFn: (c) => c.teamName ?? "", cell: ({ row }) => row.original.teamName ?? "—" },
       {
-        id: "category",
-        header: "Catégorie",
-        accessorFn: (c) => TEAM_CATEGORIES[c.category ?? ""] ?? c.category ?? "",
-        cell: ({ getValue }) => (getValue() as string) || "—",
+        id: "team",
+        header: "Équipe",
+        meta: { className: "hidden @lg:table-cell" },
+        accessorFn: (c) => `${c.teamName ?? ""} ${TEAM_CATEGORIES[c.category ?? ""] ?? c.category ?? ""}`.trim(),
+        cell: ({ row }) => {
+          const { teamName, category, teamFormat } = row.original;
+          const details = [TEAM_CATEGORIES[category ?? ""] ?? category, teamFormat ? `Foot à ${teamFormat}` : null].filter(Boolean);
+          return (
+            <div className="max-w-44">
+              <p className="truncate">{teamName ?? "—"}</p>
+              {details.length > 0 && <p className="truncate text-xs text-muted-foreground">{details.join(" · ")}</p>}
+            </div>
+          );
+        },
       },
       {
-        id: "format",
-        header: "Format",
-        accessorFn: (c) => c.teamFormat ?? 0,
-        cell: ({ row }) => (row.original.teamFormat ? `Foot à ${row.original.teamFormat}` : "—"),
+        id: "provider",
+        header: "Inscription",
+        meta: { className: "hidden @2xl:table-cell" },
+        accessorFn: (c) => providerLabel(providers?.[c.id]),
+        cell: ({ getValue }) => (providers == null ? (lastSignInsFailed ? "—" : "…") : (getValue() as string) || "—"),
       },
       { id: "status", header: "Statut", enableSorting: false, accessorFn: () => "", cell: ({ row }) => <CoachStatusBadge coach={row.original} /> },
       {
@@ -112,12 +124,14 @@ export default function CoachesPage() {
       {
         id: "createdAt",
         header: "Créé le",
+        meta: { className: "hidden whitespace-nowrap @3xl:table-cell" },
         accessorFn: (c) => toDate(c.createdAt)?.getTime() ?? 0,
         cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
         id: "lastSignIn",
         header: "Dernière connexion",
+        meta: { className: "hidden @4xl:table-cell" },
         accessorFn: (c) => toDate(lastSignIns?.[c.id])?.getTime() ?? 0,
         cell: ({ row }) => {
           if (lastSignIns == null) return lastSignInsFailed ? "—" : "…";
@@ -126,7 +140,7 @@ export default function CoachesPage() {
         },
       },
     ],
-    [lastSignIns, lastSignInsFailed],
+    [lastSignIns, lastSignInsFailed, providers],
   );
 
   return (

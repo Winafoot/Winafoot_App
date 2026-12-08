@@ -170,6 +170,15 @@ class _CheckProfilStep1ScreenState extends State<CheckProfilStep1Screen> {
 
   @override
   Widget build(BuildContext context) {
+    // À l'inscription, ni le glissement depuis le bord (iOS) ni le bouton retour (Android) ne doivent fermer l'écran :
+    // le profil est obligatoire.
+    return PopScope<Object?>(
+      canPop: widget.editMode,
+      child: _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     return CheckProfilScaffold(
       // Portrait sur téléphone à l'onboarding seulement ; la modification reste en paysage.
       portraitOnPhone: !widget.editMode,
