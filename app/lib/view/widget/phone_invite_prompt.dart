@@ -62,14 +62,15 @@ class _PhoneInvitePromptState extends State<PhoneInvitePrompt> {
       final DocumentReference<Map<String, dynamic>> ref = FirebaseFirestore.instance.collection('users').doc(user.uid);
       final bool show = shouldAskPhone(profile: (await ref.get()).data(), alreadyAsked: done);
       if (!show || _busyElsewhere) return;
-      await LocalConfigController.setData(PhoneInvitePrompt.flagKey(user.uid), boolValue: true);
-      if (!mounted) return;
+      // Le drapeau n'est posé qu'une fois la fenêtre vue et fermée : posé avant, un écran quitté entre-temps ou une
+      // fermeture de l'app ferait disparaître la demande pour de bon sans qu'elle ait été affichée.
       await showDialog<void>(
         context: context,
         barrierColor: AppColor.scrim,
         barrierDismissible: false,
         builder: (_) => PhoneCollectDialog(onSave: (String phone) => ref.update(<String, dynamic>{'phone': phone})),
       );
+      await LocalConfigController.setData(PhoneInvitePrompt.flagKey(user.uid), boolValue: true);
     } catch (e, st) {
       developer.log('demande du numéro impossible', name: 'PhoneInvite', error: e, stackTrace: st);
     }
